@@ -1,0 +1,46 @@
+[
+  { "name": "Podnews", "cat": "Podcasts", "url": "https://podnews.net/rss", "site": "https://podnews.net" },
+  { "name": "Podcast Business Journal", "cat": "Podcasts", "urls": ["https://podcastbusinessjournal.com/feed/", "https://podcastbusinessjournal.com/index.xml"], "site": "https://podcastbusinessjournal.com" },
+  { "name": "Sounds Profitable", "cat": "Podcasts", "url": "https://soundsprofitable.com/feed/?post_type=article", "site": "https://soundsprofitable.com" },
+  { "name": "Podcast Strategy Weekly", "cat": "Podcasts", "url": "https://podcaststrategy.substack.com/feed", "site": "https://podcaststrategy.substack.com" },
+  { "name": "Podcast Movement", "cat": "Podcasts", "url": "https://podcastmovement.com/feed/", "site": "https://podcastmovement.com" },
+  { "name": "The Podcast Host", "cat": "Podcasts", "url": "https://www.thepodcasthost.com/feed/", "site": "https://www.thepodcasthost.com" },
+  { "name": "PodcastVideos.com", "cat": "Podcasts", "url": "https://www.podcastvideos.com/feed/", "site": "https://www.podcastvideos.com" },
+  { "name": "Scalable Pod", "cat": "Podcasts", "url": "https://scalablepod.com/sitemap.xml", "type": "sitemap", "site": "https://scalablepod.com" },
+  { "name": "Bloomberg Soundbite", "cat": "Podcasts", "url": "", "paid": true, "site": "https://www.bloomberg.com/account/newsletters/soundbite", "note": "Email-only. Paste the email-to-RSS feed address here once it is set up." },
+
+  { "name": "Press Publish", "cat": "Creators", "url": "https://news.thepublishpress.com/feed", "site": "https://news.thepublishpress.com" },
+  { "name": "Like & Subscribe", "cat": "Creators", "url": "https://likeandsubscribenews.substack.com/feed", "site": "https://likeandsubscribenews.substack.com" },
+  { "name": "ICYMI by Lia Haberman", "cat": "Creators", "url": "https://liahaberman.substack.com/feed", "site": "https://liahaberman.substack.com" },
+  { "name": "Tubefilter", "cat": "Creators", "url": "https://www.tubefilter.com/feed/", "site": "https://www.tubefilter.com" },
+  { "name": "Creator Handbook", "cat": "Creators", "url": "https://www.creatorhandbook.net/rss/", "site": "https://www.creatorhandbook.net" },
+  { "name": "Net Influencer", "cat": "Creators", "url": "https://www.netinfluencer.com/feed/", "site": "https://www.netinfluencer.com" },
+  { "name": "The Verge: Creators", "cat": "Creators", "url": "https://www.theverge.com/rss/creators/index.xml", "site": "https://www.theverge.com/creators" },
+  { "name": "Social Media Today", "cat": "Creators", "url": "https://www.socialmediatoday.com/feeds/news/", "site": "https://www.socialmediatoday.com" },
+  { "name": "Jack Settleman", "cat": "Creators", "url": "https://jacksettleman.beehiiv.com/sitemap.xml", "type": "sitemap", "site": "https://jacksettleman.beehiiv.com" },
+
+  { "name": "Streams Charts", "cat": "Streaming", "url": "https://streamscharts.com/feed", "site": "https://streamscharts.com/news" },
+  { "name": "Dexerto", "cat": "Streaming", "url": "https://www.dexerto.com/feed/", "max": 10, "site": "https://www.dexerto.com" },
+
+  { "name": "Adweek: Podcasts", "cat": "Advertising", "url": "https://www.adweek.com/category/podcasts/feed/", "site": "https://www.adweek.com/category/podcasts/" },
+  { "name": "Digiday", "cat": "Advertising", "url": "https://digiday.com/feed/", "site": "https://digiday.com" },
+  { "name": "Marketing Brew", "cat": "Advertising", "url": "https://www.marketingbrew.com/feed.xml", "site": "https://www.marketingbrew.com" },
+  { "name": "AdExchanger", "cat": "Advertising", "url": "https://www.adexchanger.com/feed/", "site": "https://www.adexchanger.com" },
+
+  { "name": "A Media Operator", "cat": "Media business", "url": "https://www.amediaoperator.com/rss/", "site": "https://www.amediaoperator.com" },
+  { "name": "Simon Owens", "cat": "Media business", "url": "https://simonowens.substack.com/feed", "site": "https://simonowens.substack.com" },
+  { "name": "Variety: Digital", "cat": "Media business", "url": "https://variety.com/v/digital/feed/", "site": "https://variety.com/v/digital/" },
+  { "name": "Hollywood Reporter: Digital", "cat": "Media business", "url": "https://www.hollywoodreporter.com/c/business/digital/feed/", "site": "https://www.hollywoodreporter.com/c/business/digital/" },
+  { "name": "Puck", "cat": "Media business", "url": "https://www.puck.news/feed", "paid": true, "site": "https://puck.news" },
+  { "name": "The Information", "cat": "Media business", "url": "https://www.theinformation.com/feed", "paid": true, "max": 10, "site": "https://www.theinformation.com" },
+  { "name": "Platformer", "cat": "Media business", "url": "https://www.platformer.news/rss/", "site": "https://www.platformer.news" },
+
+  { "name": "Hot Pod", "cat": "Podcasts", "watch": true, "urls": ["https://www.hotpodnews.com/rss/", "https://hotpodnews.com/feed"], "site": "https://www.hotpodnews.com" },
+  { "name": "Podcast Magazine", "cat": "Podcasts", "watch": true, "urls": ["https://www.podcastmagazine.com/feed/"], "site": "https://www.podcastmagazine.com" },
+  { "name": "Bello Collective", "cat": "Podcasts", "watch": true, "urls": ["https://bellocollective.com/feed", "https://medium.com/feed/bello-collective"], "site": "https://bellocollective.com" },
+  { "name": "Edison Research", "cat": "Podcasts", "watch": true, "urls": ["https://www.edisonresearch.com/feed/"], "site": "https://www.edisonresearch.com" },
+  { "name": "Podtrac", "cat": "Podcasts", "watch": true, "urls": ["https://www.podtrac.com/feed/", "https://analytics.podtrac.com/blog/rss.xml"], "site": "https://www.podtrac.com" },
+  { "name": "Zach Bussey", "cat": "Streaming", "watch": true, "urls": ["https://www.zachbussey.com/feed/"], "site": "https://www.zachbussey.com" },
+  { "name": "Ad Age", "cat": "Advertising", "watch": true, "urls": ["https://adage.com/rss.xml"], "site": "https://adage.com" },
+  { "name": "MediaPost", "cat": "Advertising", "watch": true, "urls": ["https://www.mediapost.com/rss/"], "site": "https://www.mediapost.com" }
+]
