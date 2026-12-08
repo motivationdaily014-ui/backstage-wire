@@ -24,6 +24,9 @@ jobs:
       - name: Fetch feeds and build the page
         shell: pwsh
         run: ./build.ps1
+        env:
+          SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
+          SOUNDBITE_FEED: ${{ secrets.SOUNDBITE_FEED }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
