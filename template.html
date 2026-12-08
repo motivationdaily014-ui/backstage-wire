@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Backstage Wire</title>
+<meta name="robots" content="noindex, nofollow">
 <meta name="description" content="Recent podcast, creator, streaming and ad-industry news from many newsletters, in one place.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -74,6 +75,19 @@ aside h2{font-size:15px;margin:26px 0 8px;padding-bottom:8px;border-bottom:2px s
 .srcs .warn{grid-column:2/4;color:var(--mute);font-size:12px;line-height:1.35;margin-top:-4px}
 .beat{font-size:12px;font-weight:700;color:var(--mute);margin:16px 0 2px}
 aside .fine{font-size:13px;color:var(--mute);margin-top:18px}
+body.locked .grid,body.locked .tabs,body.locked #meta{display:none}
+.lock{padding:clamp(40px,8vw,96px) max(5vw,16px)}
+.lock[hidden]{display:none}
+.lock form{max-width:420px;margin:0 auto;display:grid;gap:10px}
+.lock h2{margin:0;font-size:32px;line-height:1.1;font-stretch:80%}
+.lock p{margin:0 0 8px;color:var(--mute)}
+.lock label{font-weight:600;font-size:14px}
+.lock input[type=password]{font:16px Archivo,sans-serif;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--chip);color:var(--ink);min-height:48px}
+.lock .rem{display:flex;gap:8px;align-items:center;font-weight:400;color:var(--mute)}
+.lock .rem input{width:18px;height:18px}
+.btn.go{background:var(--red);color:#fff;border-color:var(--red);font-size:16px;min-height:48px}
+.lockmsg{min-height:1.4em;color:var(--red)!important;font-weight:600}
+.linkbtn{border:0;background:none;padding:0;font:inherit;color:var(--mute);text-decoration:underline;cursor:pointer}
 @media(max-width:999px){aside details{border-top:2px solid var(--ink);margin-top:8px}aside summary{font-weight:700;padding:14px 0;cursor:pointer;min-height:44px}aside h2.rail{display:none}}
 @media(min-width:1000px){aside summary{display:none}aside details>*{display:block}}
 @media(max-width:600px){.story{grid-template-columns:52px minmax(0,1fr);gap:10px}.time{font-size:15px}.story h3{font-size:17px}.meta{text-align:left}}
@@ -87,6 +101,18 @@ aside .fine{font-size:13px;color:var(--mute);margin-top:18px}
   </div>
   <div class="tabs" role="tablist" id="tabs"></div>
 </div></header>
+
+<section class="lock" id="lock" hidden>
+  <form id="lockform">
+    <h2>This wire is private</h2>
+    <p>Enter the password to read today's stories.</p>
+    <label for="pw">Password</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <label class="rem"><input id="remember" type="checkbox" checked> Remember on this device</label>
+    <button class="btn go" type="submit">Unlock</button>
+    <p class="lockmsg" id="lockmsg" role="status"></p>
+  </form>
+</section>
 
 <div class="grid">
   <main>
@@ -103,6 +129,7 @@ aside .fine{font-size:13px;color:var(--mute);margin-top:18px}
       <summary>Sources</summary>
       <h2 class="rail">Sources</h2>
       <ul class="srcs" id="srcs"></ul>
+      <p class="fine"><button class="linkbtn" id="lockout" type="button">Lock this device</button></p>
       <p class="fine">Each headline links to the original story. Paid newsletters open on their own site, where you're already signed in. The page refreshes itself every 3 hours.</p>
     </details>
   </aside>
@@ -110,8 +137,9 @@ aside .fine{font-size:13px;color:var(--mute);margin-top:18px}
 
 <script id="data" type="application/json">/*__DATA__*/null</script>
 <script>
-{
-const D = JSON.parse(document.getElementById('data').textContent || 'null') || {built:null,items:[],sources:[]};
+function boot(D){
+D = D || {built:null,items:[],sources:[]};
+document.body.classList.remove('locked');
 const CATS = ['Podcasts','Creators','Streaming','Advertising','Media business'];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const kv = c => 'var(--' + String(c).replace(/\s+/g,'-') + ',#888)';
@@ -225,6 +253,57 @@ render();
 // Remember this visit so the next one can flag what arrived since.
 window.addEventListener('pagehide', () => store.set('lastVisit', new Date().toISOString()));
 if (firstVisit) store.set('lastVisit', new Date().toISOString());
+}
+</script>
+<script>
+{
+const raw = JSON.parse(document.getElementById('data').textContent || 'null');
+const enc = new TextEncoder();
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const tob64 = u => btoa(String.fromCharCode(...new Uint8Array(u)));
+const KEY = 'bw:key';
+async function derive(pw){
+  const base = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
+  return crypto.subtle.deriveBits({name:'PBKDF2', salt: enc.encode(raw.s), iterations: raw.n, hash:'SHA-256'}, base, 512);
+}
+async function unlock(bits){
+  const k = new Uint8Array(bits);
+  const ek = await crypto.subtle.importKey('raw', k.slice(0,32), 'AES-CBC', false, ['decrypt']);
+  const mk = await crypto.subtle.importKey('raw', k.slice(32), {name:'HMAC', hash:'SHA-256'}, false, ['verify']);
+  const iv = b64(raw.i), ct = b64(raw.c), msg = new Uint8Array(iv.length + ct.length);
+  msg.set(iv); msg.set(ct, iv.length);
+  if (!await crypto.subtle.verify('HMAC', mk, b64(raw.m), msg)) return null;
+  const pt = await crypto.subtle.decrypt({name:'AES-CBC', iv}, ek, ct);
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+const lock = document.getElementById('lock'), form = document.getElementById('lockform'), msg = document.getElementById('lockmsg');
+async function start(){
+  if (!raw || !raw.enc) { boot(raw); return; }
+  document.body.classList.add('locked');
+  let saved = null; try { saved = localStorage.getItem(KEY); } catch(e) {}
+  if (saved) {
+    try { const d = await unlock(b64(saved)); if (d) { boot(d); return; } } catch(e) {}
+    try { localStorage.removeItem(KEY); } catch(e) {}
+  }
+  lock.hidden = false;
+  document.getElementById('pw').focus();
+}
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  const pw = document.getElementById('pw').value;
+  if (!pw) return;
+  msg.textContent = 'Unlocking...';
+  try {
+    const bits = await derive(pw);
+    const d = await unlock(bits);
+    if (!d) { msg.textContent = 'That password is not right. Try again.'; return; }
+    if (document.getElementById('remember').checked) { try { localStorage.setItem(KEY, tob64(bits)); } catch(e) {} }
+    lock.hidden = true; msg.textContent = '';
+    boot(d);
+  } catch(err) { msg.textContent = 'This browser could not unlock the page.'; }
+});
+document.getElementById('lockout').addEventListener('click', () => { try { localStorage.removeItem(KEY); } catch(e) {} location.reload(); });
+start();
 }
 </script>
 </body>

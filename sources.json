@@ -7,7 +7,7 @@
   { "name": "The Podcast Host", "cat": "Podcasts", "url": "https://www.thepodcasthost.com/feed/", "site": "https://www.thepodcasthost.com" },
   { "name": "PodcastVideos.com", "cat": "Podcasts", "url": "https://www.podcastvideos.com/feed/", "site": "https://www.podcastvideos.com" },
   { "name": "Scalable Pod", "cat": "Podcasts", "url": "https://scalablepod.com/sitemap.xml", "type": "sitemap", "site": "https://scalablepod.com" },
-  { "name": "Bloomberg Soundbite", "cat": "Podcasts", "url": "", "paid": true, "site": "https://www.bloomberg.com/account/newsletters/soundbite", "note": "Email-only. Paste the email-to-RSS feed address here once it is set up." },
+  { "name": "Bloomberg Soundbite", "cat": "Podcasts", "urlEnv": "SOUNDBITE_FEED", "paid": true, "site": "https://www.bloomberg.com/account/newsletters/soundbite", "note": "Email-only. Connects once the SOUNDBITE_FEED secret is set (see README)." },
 
   { "name": "Press Publish", "cat": "Creators", "url": "https://news.thepublishpress.com/feed", "site": "https://news.thepublishpress.com" },
   { "name": "Like & Subscribe", "cat": "Creators", "url": "https://likeandsubscribenews.substack.com/feed", "site": "https://likeandsubscribenews.substack.com" },

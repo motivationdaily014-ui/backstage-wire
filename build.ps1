@@ -52,6 +52,17 @@ function Child($node, [string[]]$names) {
 
 function Read-Feed($src) {
   $xmlText = Get-Text $src.url
+  if ($xmlText.StartsWith('{')) {
+    # JSON from the rss2json fallback service
+    $j = $xmlText | ConvertFrom-Json
+    if ($j.status -ne 'ok') { throw "rss2json: $($j.message)" }
+    $out = @()
+    foreach ($it in $j.items) {
+      $date = Parse-Date $it.pubDate
+      if ($it.title -and $it.link -and $date) { $out += [pscustomobject]@{ title = (Clean $it.title); link = $it.link; date = $date; summary = (Clean $it.description 260); author = (Clean $it.author 60) } }
+    }
+    return $out
+  }
   $settings = New-Object Xml.XmlReaderSettings
   $settings.DtdProcessing = [Xml.DtdProcessing]::Ignore
   $settings.XmlResolver = $null
@@ -128,7 +139,12 @@ foreach ($src in $sources) {
   if ($src.note) { $row.note = $src.note }
   # A source may list several candidate addresses in "urls"; each update tries them in order.
   $candidates = @(); if ($src.urls) { $candidates += @($src.urls) }; if ($src.url) { $candidates += $src.url }
+  # Private feed addresses (like an email-to-RSS feed) live in a GitHub secret, not in this public file.
+  if ($src.urlEnv) { $v = [Environment]::GetEnvironmentVariable($src.urlEnv); if ($v) { $candidates += $v.Trim(); $row.note = '' } }
   if (-not $candidates.Count) { Write-Host "-- $($src.name): no feed yet"; [void]$status.Add($row); continue }
+  # Some sites (Substack especially) block cloud servers like GitHub's. As a last resort,
+  # fetch the same feed through the free rss2json service.
+  if ($src.type -ne 'sitemap') { $candidates += ('https://api.rss2json.com/v1/api.json?rss_url=' + [uri]::EscapeDataString($candidates[0])) }
   try {
     $got = $null; $lastErr = $null
     foreach ($cu in $candidates) {
@@ -155,6 +171,7 @@ foreach ($src in $sources) {
     if ($got.Count) { $row.latest = $got[0].date.ToString('yyyy-MM-ddTHH:mm:ssZ', [Globalization.CultureInfo]::InvariantCulture) }
     Write-Host ("OK {0}: {1} items" -f $src.name, $got.Count)
   } catch {
+    $row.err = "$($_.Exception.Message)"
     if ($src.watch) { $row.note = 'Not working yet. Checked again on every update.' }
     else { $row.note = 'Could not load the feed on the last update.' }
     Write-Host ("!! {0}: {1}" -f $src.name, $_.Exception.Message)
@@ -165,6 +182,27 @@ foreach ($src in $sources) {
 $sorted = @($items | Sort-Object -Property @{ Expression = { $_.d } } -Descending)
 $payload = [ordered]@{ built = $now.ToString('yyyy-MM-ddTHH:mm:ssZ', [Globalization.CultureInfo]::InvariantCulture); items = $sorted; sources = @($status) }
 $json = ConvertTo-Json -InputObject $payload -Depth 5 -Compress
+
+# Password lock: if SITE_PASSWORD is set (a GitHub secret), encrypt the stories so the page
+# can only be read with the password. PBKDF2-SHA256 -> AES-256-CBC + HMAC-SHA256.
+$pw = $env:SITE_PASSWORD
+if ($pw) {
+  $saltStr = 'backstage-wire-v1'; $iter = 150000
+  $kdf = [Security.Cryptography.Rfc2898DeriveBytes]::new($pw, [Text.Encoding]::UTF8.GetBytes($saltStr), $iter, [Security.Cryptography.HashAlgorithmName]::SHA256)
+  $k = $kdf.GetBytes(64)
+  $aes = [Security.Cryptography.Aes]::Create()
+  $aes.Mode = [Security.Cryptography.CipherMode]::CBC
+  $aes.Padding = [Security.Cryptography.PaddingMode]::PKCS7
+  $aes.Key = [byte[]]$k[0..31]
+  $aes.GenerateIV()
+  $iv = $aes.IV
+  $plain = [Text.Encoding]::UTF8.GetBytes($json)
+  $ct = $aes.CreateEncryptor().TransformFinalBlock($plain, 0, $plain.Length)
+  $hmac = [Security.Cryptography.HMACSHA256]::new([byte[]]$k[32..63])
+  $mac = $hmac.ComputeHash([byte[]]($iv + $ct))
+  $json = ConvertTo-Json -Compress -InputObject ([ordered]@{ enc = 1; s = $saltStr; n = $iter; i = [Convert]::ToBase64String($iv); c = [Convert]::ToBase64String($ct); m = [Convert]::ToBase64String($mac) })
+  Write-Host 'Password lock: on'
+} else { Write-Host 'Password lock: off (no SITE_PASSWORD set)' }
 $json = $json.Replace('<', '<').Replace('>', '>')
 
 $template = [IO.File]::ReadAllText((Join-Path $root 'template.html'), [Text.Encoding]::UTF8)
