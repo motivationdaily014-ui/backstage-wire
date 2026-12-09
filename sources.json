@@ -31,7 +31,7 @@
   { "name": "Marketing Brew", "cat": "Advertising", "url": "https://www.marketingbrew.com/feed.xml", "site": "https://www.marketingbrew.com" },
   { "name": "AdExchanger", "cat": "Advertising", "url": "https://www.adexchanger.com/feed/", "site": "https://www.adexchanger.com" },
 
-  { "name": "A Media Operator", "cat": "Media business", "url": "https://www.amediaoperator.com/rss/", "site": "https://www.amediaoperator.com" },
+  { "name": "A Media Operator", "cat": "Media business", "url": "https://www.amediaoperator.com/rss/", "paid": true, "site": "https://www.amediaoperator.com" },
   { "name": "Simon Owens", "cat": "Media business", "url": "https://simonowens.substack.com/feed", "site": "https://simonowens.substack.com" },
   { "name": "Hollywood Reporter: Digital", "cat": "Media business", "url": "https://www.hollywoodreporter.com/c/business/digital/feed/", "site": "https://www.hollywoodreporter.com/c/business/digital/" },
   { "name": "Puck", "cat": "Media business", "url": "https://www.puck.news/feed", "paid": true, "site": "https://puck.news" },
