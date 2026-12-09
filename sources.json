@@ -20,6 +20,11 @@
   { "name": "Jack Settleman", "cat": "Creators", "url": "https://jacksettleman.beehiiv.com/sitemap.xml", "type": "sitemap", "site": "https://jacksettleman.beehiiv.com" },
 
   { "name": "Streams Charts", "cat": "Streaming", "url": "https://streamscharts.com/feed", "site": "https://streamscharts.com/news" },
+  { "name": "The Verge: Twitch", "cat": "Streaming", "url": "https://www.theverge.com/rss/twitch/index.xml", "site": "https://www.theverge.com/twitch" },
+  { "name": "Twitch Blog", "cat": "Streaming", "url": "https://blog.twitch.tv/en/sitemap.xml", "type": "sitemap", "match": "/en/\\d{4}/\\d{2}/\\d{2}/", "max": 8, "site": "https://blog.twitch.tv/en/" },
+  { "name": "YouTube Official Blog", "cat": "Streaming", "url": "https://blog.youtube/rss/", "max": 10, "site": "https://blog.youtube" },
+  { "name": "Zach Bussey: Today Off Stream", "cat": "Streaming", "urls": ["https://zachbussey.substack.com/feed", "https://www.zachbussey.com/feed/"], "site": "https://zachbussey.substack.com" },
+  { "name": "The Esports Advocate", "cat": "Streaming", "url": "https://esportsadvocate.net/feed/", "site": "https://esportsadvocate.net" },
 
   { "name": "Adweek: Podcasts", "cat": "Advertising", "url": "https://www.adweek.com/category/podcasts/feed/", "site": "https://www.adweek.com/category/podcasts/" },
   { "name": "Digiday", "cat": "Advertising", "url": "https://digiday.com/feed/", "site": "https://digiday.com" },
@@ -37,7 +42,6 @@
   { "name": "Bello Collective", "cat": "Podcasts", "watch": true, "urls": ["https://bellocollective.com/feed", "https://medium.com/feed/bello-collective"], "site": "https://bellocollective.com" },
   { "name": "Edison Research", "cat": "Podcasts", "watch": true, "urls": ["https://www.edisonresearch.com/feed/"], "site": "https://www.edisonresearch.com" },
   { "name": "Podtrac", "cat": "Podcasts", "watch": true, "urls": ["https://www.podtrac.com/feed/", "https://analytics.podtrac.com/blog/rss.xml"], "site": "https://www.podtrac.com" },
-  { "name": "Zach Bussey", "cat": "Streaming", "watch": true, "urls": ["https://www.zachbussey.com/feed/"], "site": "https://www.zachbussey.com" },
   { "name": "Ad Age", "cat": "Advertising", "watch": true, "urls": ["https://adage.com/rss.xml"], "site": "https://adage.com" },
   { "name": "MediaPost", "cat": "Advertising", "watch": true, "urls": ["https://www.mediapost.com/rss/"], "site": "https://www.mediapost.com" }
 ]

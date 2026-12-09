@@ -104,9 +104,18 @@ function Get-Meta([string]$html, [string]$prop) {
 # then the newest posts' own pages for title, description and date.
 function Read-Sitemap($src, [int]$take) {
   $xml = Get-Text $src.url
+  # "match" picks which sitemap URLs are posts (default: beehiiv's /p/ pages).
+  $pat = '/p/'; if ($src.match) { $pat = $src.match }
   $posts = @()
-  foreach ($m in [regex]::Matches($xml, '<url>\s*<loc>([^<]*/p/[^<]+)</loc>(?:\s*<lastmod>([^<]+)</lastmod>)?')) {
-    $posts += [pscustomobject]@{ loc = $m.Groups[1].Value; mod = (Parse-Date $m.Groups[2].Value) }
+  foreach ($m in [regex]::Matches($xml, '<url>\s*<loc>([^<]+)</loc>(?:\s*<lastmod>([^<]+)</lastmod>)?')) {
+    $loc = $m.Groups[1].Value
+    if ($loc -notmatch $pat) { continue }
+    # Prefer a date written in the URL itself (/2026/12/08/), since some sitemaps stamp every page the same.
+    $mod = $null
+    $dm = [regex]::Match($loc, '/(\d{4})/(\d{2})/(\d{2})/')
+    if ($dm.Success) { $mod = Parse-Date ("{0}-{1}-{2}T12:00:00Z" -f $dm.Groups[1].Value, $dm.Groups[2].Value, $dm.Groups[3].Value) }
+    if (-not $mod) { $mod = Parse-Date $m.Groups[2].Value }
+    $posts += [pscustomobject]@{ loc = $loc; mod = $mod }
   }
   $posts = $posts | Sort-Object -Property @{ Expression = { if ($_.mod) { $_.mod.UtcTicks } else { 0 } } } -Descending | Select-Object -First ($take + 6)
   $out = @()
@@ -114,6 +123,8 @@ function Read-Sitemap($src, [int]$take) {
     try {
       $html = Get-Text $p.loc
       $title = Get-Meta $html 'og:title'
+      if (-not $title) { $title = Get-Meta $html 'twitter:title' }
+      if (-not $title) { $tm = [regex]::Match($html, '<title[^>]*>([^<]+)</title>'); if ($tm.Success) { $title = Clean $tm.Groups[1].Value } }
       if (-not $title) { continue }
       $date = Parse-Date (Get-Meta $html 'article:published_time')
       if (-not $date) {
@@ -149,7 +160,7 @@ foreach ($src in $sources) {
     $got = $null; $lastErr = $null
     foreach ($cu in $candidates) {
       try {
-        $one = [pscustomobject]@{ url = $cu; type = $src.type }
+        $one = [pscustomobject]@{ url = $cu; type = $src.type; match = $src.match }
         if ($src.type -eq 'sitemap') { $raw = @(Read-Sitemap $one $max) } else { $raw = @(Read-Feed $one) }
         $recent = @($raw | Where-Object { ($now - $_.date).TotalDays -le $MaxAgeDays -and $_.date -le $now.AddHours(2) } |
           Sort-Object -Property @{ Expression = { $_.date.UtcTicks } } -Descending | Select-Object -First $max)
