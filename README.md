@@ -24,9 +24,13 @@ Then open `site\index.html`.
 5. Go to **Actions > Update Backstage Wire > Run workflow**.
 6. A few minutes later the site is live at `https://YOUR-NAME.github.io/backstage-wire/`. It updates itself every 3 hours.
 
+## Password lock
+
+In the repo: **Settings > Secrets and variables > Actions > New repository secret**. Name it `SITE_PASSWORD` and set your password as the value. The next update encrypts the page with it. To change the password, edit the secret. To remove the lock, delete the secret.
+
 ## Email-only newsletters (Bloomberg Soundbite)
 
-1. Go to kill-the-newsletter.com and create a feed named "Soundbite". It gives you an email address and a feed URL.
-2. In Gmail, add that email address as a forwarding address (Settings > Forwarding). Gmail sends it a confirmation email, and the confirmation link shows up in the new feed.
-3. Make a Gmail filter: from `noreply@news.bloomberg.com` (or whatever sender Soundbite uses) > Forward to that address.
-4. Paste the feed URL into the `"url"` of Bloomberg Soundbite in `sources.json`.
+1. Go to kill-the-newsletter.com and create a feed named "Soundbite". It gives you an email address and a feed (Atom) URL.
+2. In Gmail: Settings > See all settings > Forwarding and POP/IMAP > Add a forwarding address. Use the Kill the Newsletter email address. Gmail sends that address a confirmation email; open the feed URL in your browser to find it and click the confirmation link.
+3. Open a Soundbite email, note the From address, and create a Gmail filter: From = that address > Forward it to the Kill the Newsletter address.
+4. Add a repository secret named `SOUNDBITE_FEED` with the feed URL as the value. Keep it out of `sources.json`: the repo is public, and anyone with that URL can read the forwarded emails.

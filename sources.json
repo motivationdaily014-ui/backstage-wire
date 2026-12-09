@@ -20,7 +20,6 @@
   { "name": "Jack Settleman", "cat": "Creators", "url": "https://jacksettleman.beehiiv.com/sitemap.xml", "type": "sitemap", "site": "https://jacksettleman.beehiiv.com" },
 
   { "name": "Streams Charts", "cat": "Streaming", "url": "https://streamscharts.com/feed", "site": "https://streamscharts.com/news" },
-  { "name": "Dexerto", "cat": "Streaming", "url": "https://www.dexerto.com/feed/", "max": 10, "site": "https://www.dexerto.com" },
 
   { "name": "Adweek: Podcasts", "cat": "Advertising", "url": "https://www.adweek.com/category/podcasts/feed/", "site": "https://www.adweek.com/category/podcasts/" },
   { "name": "Digiday", "cat": "Advertising", "url": "https://digiday.com/feed/", "site": "https://digiday.com" },
@@ -29,10 +28,8 @@
 
   { "name": "A Media Operator", "cat": "Media business", "url": "https://www.amediaoperator.com/rss/", "site": "https://www.amediaoperator.com" },
   { "name": "Simon Owens", "cat": "Media business", "url": "https://simonowens.substack.com/feed", "site": "https://simonowens.substack.com" },
-  { "name": "Variety: Digital", "cat": "Media business", "url": "https://variety.com/v/digital/feed/", "site": "https://variety.com/v/digital/" },
   { "name": "Hollywood Reporter: Digital", "cat": "Media business", "url": "https://www.hollywoodreporter.com/c/business/digital/feed/", "site": "https://www.hollywoodreporter.com/c/business/digital/" },
   { "name": "Puck", "cat": "Media business", "url": "https://www.puck.news/feed", "paid": true, "site": "https://puck.news" },
-  { "name": "The Information", "cat": "Media business", "url": "https://www.theinformation.com/feed", "paid": true, "max": 10, "site": "https://www.theinformation.com" },
   { "name": "Platformer", "cat": "Media business", "url": "https://www.platformer.news/rss/", "site": "https://www.platformer.news" },
 
   { "name": "Hot Pod", "cat": "Podcasts", "watch": true, "urls": ["https://www.hotpodnews.com/rss/", "https://hotpodnews.com/feed"], "site": "https://www.hotpodnews.com" },
