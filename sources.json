@@ -26,7 +26,7 @@
   { "name": "Zach Bussey: Today Off Stream", "cat": "Streaming", "urls": ["https://zachbussey.substack.com/feed", "https://www.zachbussey.com/feed/"], "site": "https://zachbussey.substack.com" },
   { "name": "The Esports Advocate", "cat": "Streaming", "url": "https://esportsadvocate.net/feed/", "site": "https://esportsadvocate.net" },
 
-  { "name": "Adweek: Podcasts", "cat": "Advertising", "url": "https://www.adweek.com/category/podcasts/feed/", "site": "https://www.adweek.com/category/podcasts/" },
+  { "name": "Adweek: Creators & Podcasts", "cat": "Advertising", "type": "sitemap", "url": "https://www.adweek.com/media/sitemap.xml", "also": ["https://www.adweek.com/social-marketing/sitemap.xml"], "match": "/(media|social-marketing)/[^/]*(podcast|creator|youtube|twitch|influencer|tiktok|streamer|livestream|audio|mrbeast|substack|newsletter|spotify)[^/]*/$", "max": 10, "site": "https://www.adweek.com/media/" },
   { "name": "Digiday", "cat": "Advertising", "url": "https://digiday.com/feed/", "site": "https://digiday.com" },
   { "name": "Marketing Brew", "cat": "Advertising", "url": "https://www.marketingbrew.com/feed.xml", "site": "https://www.marketingbrew.com" },
   { "name": "AdExchanger", "cat": "Advertising", "url": "https://www.adexchanger.com/feed/", "site": "https://www.adexchanger.com" },

@@ -103,21 +103,28 @@ function Get-Meta([string]$html, [string]$prop) {
 # For newsletters with no RSS (some beehiiv sites): read post URLs from the sitemap,
 # then the newest posts' own pages for title, description and date.
 function Read-Sitemap($src, [int]$take) {
-  $xml = Get-Text $src.url
   # "match" picks which sitemap URLs are posts (default: beehiiv's /p/ pages).
   $pat = '/p/'; if ($src.match) { $pat = $src.match }
+  # "also" lists extra sitemaps to merge in (e.g. several sections of one site).
+  $maps = @($src.url); if ($src.also) { $maps += @($src.also) }
   $posts = @()
-  foreach ($m in [regex]::Matches($xml, '<url>\s*<loc>([^<]+)</loc>(?:\s*<lastmod>([^<]+)</lastmod>)?')) {
-    $loc = $m.Groups[1].Value
-    if ($loc -notmatch $pat) { continue }
-    # Prefer a date written in the URL itself (/2026/12/08/), since some sitemaps stamp every page the same.
-    $mod = $null
-    $dm = [regex]::Match($loc, '/(\d{4})/(\d{2})/(\d{2})/')
-    if ($dm.Success) { $mod = Parse-Date ("{0}-{1}-{2}T12:00:00Z" -f $dm.Groups[1].Value, $dm.Groups[2].Value, $dm.Groups[3].Value) }
-    if (-not $mod) { $mod = Parse-Date $m.Groups[2].Value }
-    $posts += [pscustomobject]@{ loc = $loc; mod = $mod }
+  foreach ($map in $maps) {
+    $xml = Get-Text $map
+    $idx = 0
+    foreach ($m in [regex]::Matches($xml, '<url>\s*<loc>([^<]+)</loc>(?:\s*<lastmod>([^<]+)</lastmod>)?')) {
+      $loc = $m.Groups[1].Value
+      if ($loc -notmatch $pat) { continue }
+      # Prefer a date written in the URL itself (/2026/12/08/), since some sitemaps stamp every page the same.
+      $mod = $null
+      $dm = [regex]::Match($loc, '/(\d{4})/(\d{2})/(\d{2})/')
+      if ($dm.Success) { $mod = Parse-Date ("{0}-{1}-{2}T12:00:00Z" -f $dm.Groups[1].Value, $dm.Groups[2].Value, $dm.Groups[3].Value) }
+      if (-not $mod) { $mod = Parse-Date $m.Groups[2].Value }
+      # idx keeps the sitemap's own order (newest first on most sites) when there are no dates.
+      $posts += [pscustomobject]@{ loc = $loc; mod = $mod; idx = $idx }
+      $idx++
+    }
   }
-  $posts = $posts | Sort-Object -Property @{ Expression = { if ($_.mod) { $_.mod.UtcTicks } else { 0 } } } -Descending | Select-Object -First ($take + 6)
+  $posts = $posts | Sort-Object -Property @{ Expression = { if ($_.mod) { $_.mod.UtcTicks } else { 0 } }; Descending = $true }, @{ Expression = { $_.idx }; Ascending = $true } | Select-Object -First ($take * 2 + 6)
   $out = @()
   foreach ($p in $posts) {
     try {
@@ -160,7 +167,7 @@ foreach ($src in $sources) {
     $got = $null; $lastErr = $null
     foreach ($cu in $candidates) {
       try {
-        $one = [pscustomobject]@{ url = $cu; type = $src.type; match = $src.match }
+        $one = [pscustomobject]@{ url = $cu; type = $src.type; match = $src.match; also = $src.also }
         if ($src.type -eq 'sitemap') { $raw = @(Read-Sitemap $one $max) } else { $raw = @(Read-Feed $one) }
         $recent = @($raw | Where-Object { ($now - $_.date).TotalDays -le $MaxAgeDays -and $_.date -le $now.AddHours(2) } |
           Sort-Object -Property @{ Expression = { $_.date.UtcTicks } } -Descending | Select-Object -First $max)
